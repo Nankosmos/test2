@@ -1,0 +1,36 @@
+services:
+  mongodb:
+    image: mongo:6
+    container_name: task-app-mongo
+    restart: always
+    volumes:
+      - mongo-data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: taskapp
+    networks:
+      - task-app-network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: task-app
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - MONGO_URL=mongodb://mongodb:27017
+      - DB_NAME=taskapp
+      - NODE_ENV=production
+    depends_on:
+      - mongodb
+    networks:
+      - task-app-network
+
+volumes:
+  mongo-data:
+
+networks:
+  task-app-network:
+    driver: bridge
